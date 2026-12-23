@@ -82,6 +82,39 @@ Content-Type: application/json
     "department": ""
 }
 
+### POST: Name exceeds 100 characters (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901",
+    "email": "test@example.com",
+    "department": "IT"
+}
+
+### POST: Email exceeds 254 characters (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+    "department": "IT"
+}
+
+### POST: Department exceeds 100 characters (expect 400)
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "test@example.com",
+    "department": "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+}
+
 ### POST: Missing required fields
 POST {{UserManagementAPI_HostAddress}}/users
 Authorization: Bearer {{token}}
@@ -165,10 +198,6 @@ Content-Type: application/json
     "email": "unauthorized@example.com",
     "department": "IT"
 }
-
-### Error Handling: Test exception
-GET {{UserManagementAPI_HostAddress}}/test-error
-Authorization: Bearer {{token}}
 
 ### GET: Verify API is still working
 GET {{UserManagementAPI_HostAddress}}/users

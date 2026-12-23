@@ -96,3 +96,16 @@ UserManagementAPI/
 ├── appsettings.Development.json
 └── README.md
 ```
+
+## Microsoft Copilot Contributions
+
+Microsoft Copilot helped improve the API by:
+
+- Reviewing CRUD endpoints and HTTP status codes.
+- Identifying bugs and suggesting fixes.
+- Improving input validation and error handling.
+- Reviewing middleware functionality and order.
+- Improving token configuration.
+- Generating and testing additional HTTP requests.
+
+The project was successfully built with zero errors and warnings.

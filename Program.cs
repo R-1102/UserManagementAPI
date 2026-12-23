@@ -1,6 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 
 var builder = WebApplication.CreateBuilder(args);
+var apiToken = builder.Configuration["ApiToken"];
+if (string.IsNullOrWhiteSpace(apiToken))
+{
+    throw new InvalidOperationException("ApiToken configuration is required.");
+}
+
 var app = builder.Build();
 
 //In Memory List of Users 
@@ -24,6 +30,12 @@ app.Use(async (context, next) =>
     {
         Console.WriteLine($"Error: {context.Request.Method} {context.Request.Path} - 500");
         Console.WriteLine($"Error Message: {ex.Message}");
+
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
         context.Response.StatusCode = 500;
 
         await context.Response.WriteAsJsonAsync(new
@@ -37,10 +49,8 @@ app.Use(async (context, next) =>
 app.Use(async (context, next) =>
 {
     var token = context.Request.Headers["Authorization"].ToString();
-    var validToken = builder.Configuration["ApiToken"];
 
-    if (string.IsNullOrWhiteSpace(validToken) ||
-        token != $"Bearer {validToken}")
+    if (token != $"Bearer {apiToken}")
     {
         context.Response.StatusCode = 401;
         Console.WriteLine($"{context.Request.Method} {context.Request.Path} - 401");
@@ -133,12 +143,15 @@ app.Run();
 bool IsValidUser(User user)
 {
     if (string.IsNullOrWhiteSpace(user.Name)) { return false; }
+    if (user.Name.Length > 100) { return false; }
 
     if (string.IsNullOrWhiteSpace(user.Email)) { return false; }
+    if (user.Email.Length > 254) { return false; }
 
     if (!new EmailAddressAttribute().IsValid(user.Email)) { return false; }
 
     if (string.IsNullOrWhiteSpace(user.Department)) { return false; }
+    if (user.Department.Length > 100) { return false; }
 
     return true;
 }
