@@ -1,0 +1,53 @@
+@UserManagementAPI_HostAddress = http://localhost:5144
+
+### GET: Retrieve all users
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
+
+### GET: Retrieve a user by ID
+GET {{UserManagementAPI_HostAddress}}/users/1
+Accept: application/json
+
+### GET: Retrieve a non-existent user
+GET {{UserManagementAPI_HostAddress}}/users/100
+Accept: application/json
+
+### POST: Create a new user
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+    "name": "Lean",
+    "email": "Lean@example.com",
+    "department": "IT"
+}
+
+### PUT: Update an existing user
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+    "name": "Ahmed Ali",
+    "email": "ahmed.ali@example.com",
+    "department": "HR"
+}
+
+### PUT: Update a non-existent user
+PUT {{UserManagementAPI_HostAddress}}/users/100
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "test@example.com",
+    "department": "IT"
+}
+
+### DELETE: Remove a user
+DELETE {{UserManagementAPI_HostAddress}}/users/2
+
+### DELETE: Remove a non-existent user
+DELETE {{UserManagementAPI_HostAddress}}/users/100
+
+### GET: Verify all changes
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
