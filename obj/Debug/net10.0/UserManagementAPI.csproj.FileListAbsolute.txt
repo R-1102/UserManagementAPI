@@ -31,3 +31,4 @@
 /Users/renad/Developer/FullStackProjects/UserManagementAPI/obj/Debug/net10.0/UserManagementAPI.pdb
 /Users/renad/Developer/FullStackProjects/UserManagementAPI/obj/Debug/net10.0/UserManagementAPI.genruntimeconfig.cache
 /Users/renad/Developer/FullStackProjects/UserManagementAPI/obj/Debug/net10.0/ref/UserManagementAPI.dll
+/Users/renad/Developer/FullStackProjects/UserManagementAPI/obj/Debug/net10.0/UserManagementAPI.sourcelink.json

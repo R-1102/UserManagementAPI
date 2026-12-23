@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -8,24 +10,52 @@ var users = new List<User>
     new User {Id = 2, Name = "Ahmad", Email = "ahmad@example.com", Department = "HR"},
 };
 
-//GET: Retrive all users
-app.MapGet("/users", () =>
+// Track the next available user ID
+int nextId = users.Any() ? users.Max(u => u.Id) + 1 : 1;
+
+// Error Handling Middleware
+app.Use(async (context, next) =>
 {
-    return Results.Ok(users);
+    try
+    {
+        await next.Invoke();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
+
+        context.Response.StatusCode = 500;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "Internal server error."
+        });
+    }
 });
+
+//GET: Retrive all users
+app.MapGet("/users", () => { return Results.Ok(users); });
 
 // GET: Retrieve a user by ID
 app.MapGet("/users/{id}", (int id) =>
 {
     var user = users.FirstOrDefault(u => u.Id == id);
-    if(user == null) {return Results.NotFound();}
+    if (user == null)
+    {
+        return Results.NotFound(new
+        { error = "User not found." });
+    }
     return Results.Ok(user);
 });
 
-//POST: 
-app.MapPost("/users",(User newUser) =>
+// POST: Add a new user
+app.MapPost("/users", (User newUser) =>
 {
-    newUser.Id = users.Any() ? users.Max(u => u.Id) + 1 : 1;
+    if (!IsValidUser(newUser))
+    {
+        return Results.BadRequest(new { error = "Invalid user data." });
+    }
+    newUser.Id = nextId++;
     users.Add(newUser);
     return Results.Created($"/users/{newUser.Id}", newUser);
 });
@@ -34,7 +64,14 @@ app.MapPost("/users",(User newUser) =>
 app.MapPut("/users/{id}", (int id, User updatedUser) =>
 {
     var user = users.FirstOrDefault(u => u.Id == id);
-    if (user == null) { return Results.NotFound(); }
+    if (user == null)
+    {
+        return Results.NotFound(new { error = "User not found." });
+    }
+    if (!IsValidUser(updatedUser))
+    {
+        return Results.BadRequest(new { error = "Invalid user data." });
+    }
 
     user.Name = updatedUser.Name;
     user.Email = updatedUser.Email;
@@ -47,10 +84,29 @@ app.MapPut("/users/{id}", (int id, User updatedUser) =>
 app.MapDelete("/users/{id}", (int id) =>
 {
     var user = users.FirstOrDefault(u => u.Id == id);
-    if (user == null) { return Results.NotFound(); }
+    if (user == null)
+    {
+        return Results.NotFound(new
+        {
+            error = "User not found."
+        });
+    }
     users.Remove(user);
     return Results.NoContent();
 });
 
-
 app.Run();
+
+// Validate user input
+bool IsValidUser(User user)
+{
+    if (string.IsNullOrWhiteSpace(user.Name)) { return false; }
+
+    if (string.IsNullOrWhiteSpace(user.Email)) { return false; }
+
+    if (!new EmailAddressAttribute().IsValid(user.Email)) { return false; }
+
+    if (string.IsNullOrWhiteSpace(user.Department)) { return false; }
+
+    return true;
+}

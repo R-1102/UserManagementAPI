@@ -51,3 +51,61 @@ DELETE {{UserManagementAPI_HostAddress}}/users/100
 ### GET: Verify all changes
 GET {{UserManagementAPI_HostAddress}}/users
 Accept: application/json
+
+### POST: Empty name
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "test@example.com",
+    "department": "IT"
+}
+
+### POST: Invalid email
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "invalid-email",
+    "department": "IT"
+}
+
+### POST: Empty department
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "test@example.com",
+    "department": ""
+}
+
+### POST: Missing fields
+POST {{UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+    "name": "Test User"
+}
+
+### PUT: Invalid email
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+    "name": "Sara",
+    "email": "invalid-email",
+    "department": "IT"
+}
+
+### PUT: Whitespace name
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+    "name": "   ",
+    "email": "sara@example.com",
+    "department": "IT"
+}
