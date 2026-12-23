@@ -22,8 +22,8 @@ app.Use(async (context, next) =>
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Error: {ex.Message}");
-
+        Console.WriteLine($"Error: {context.Request.Method} {context.Request.Path} - 500");
+        Console.WriteLine($"Error Message: {ex.Message}");
         context.Response.StatusCode = 500;
 
         await context.Response.WriteAsJsonAsync(new
@@ -31,6 +31,38 @@ app.Use(async (context, next) =>
             error = "Internal server error."
         });
     }
+});
+
+// Authentication Middleware
+app.Use(async (context, next) =>
+{
+    var token = context.Request.Headers["Authorization"].ToString();
+    var validToken = builder.Configuration["ApiToken"];
+
+    if (string.IsNullOrWhiteSpace(validToken) ||
+        token != $"Bearer {validToken}")
+    {
+        context.Response.StatusCode = 401;
+        Console.WriteLine($"{context.Request.Method} {context.Request.Path} - 401");
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "Unauthorized."
+        });
+
+        return;
+    }
+
+    await next.Invoke();
+});
+
+// Logging Middleware
+app.Use(async (context, next) =>
+{
+    Console.WriteLine($"Request: {context.Request.Method} {context.Request.Path}");
+
+    await next.Invoke();
+
+    Console.WriteLine($"Response: {context.Response.StatusCode}");
 });
 
 //GET: Retrive all users

@@ -1,19 +1,23 @@
 @UserManagementAPI_HostAddress = http://localhost:5144
+@token = TechHive123
+
+### ========================================
+### Activity 1 - CRUD Operations
+### ========================================
 
 ### GET: Retrieve all users
 GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### GET: Retrieve a user by ID
 GET {{UserManagementAPI_HostAddress}}/users/1
-Accept: application/json
-
-### GET: Retrieve a non-existent user
-GET {{UserManagementAPI_HostAddress}}/users/100
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### POST: Create a new user
 POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -24,36 +28,30 @@ Content-Type: application/json
 
 ### PUT: Update an existing user
 PUT {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "Ahmed Ali",
-    "email": "ahmed.ali@example.com",
+    "name": "Sara Ahmed",
+    "email": "sara.ahmed@example.com",
     "department": "HR"
 }
 
-### PUT: Update a non-existent user
-PUT {{UserManagementAPI_HostAddress}}/users/100
-Content-Type: application/json
-
-{
-    "name": "Test User",
-    "email": "test@example.com",
-    "department": "IT"
-}
-
-### DELETE: Remove a user
+### DELETE: Remove an existing user
 DELETE {{UserManagementAPI_HostAddress}}/users/2
+Authorization: Bearer {{token}}
 
-### DELETE: Remove a non-existent user
-DELETE {{UserManagementAPI_HostAddress}}/users/100
-
-### GET: Verify all changes
+### GET: Verify changes
 GET {{UserManagementAPI_HostAddress}}/users
-Accept: application/json
+Authorization: Bearer {{token}}
+
+### ========================================
+### Activity 2 - Validation and Error Handling
+### ========================================
 
 ### POST: Empty name
 POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -64,6 +62,7 @@ Content-Type: application/json
 
 ### POST: Invalid email
 POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -74,6 +73,7 @@ Content-Type: application/json
 
 ### POST: Empty department
 POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -82,16 +82,18 @@ Content-Type: application/json
     "department": ""
 }
 
-### POST: Missing fields
+### POST: Missing required fields
 POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
     "name": "Test User"
 }
 
-### PUT: Invalid email
+### PUT: Invalid user data
 PUT {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -102,6 +104,7 @@ Content-Type: application/json
 
 ### PUT: Whitespace name
 PUT {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -109,3 +112,64 @@ Content-Type: application/json
     "email": "sara@example.com",
     "department": "IT"
 }
+
+### GET: Non-existent user
+GET {{UserManagementAPI_HostAddress}}/users/100
+Authorization: Bearer {{token}}
+
+### PUT: Non-existent user
+PUT {{UserManagementAPI_HostAddress}}/users/100
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "test@example.com",
+    "department": "IT"
+}
+
+### DELETE: Non-existent user
+DELETE {{UserManagementAPI_HostAddress}}/users/100
+Authorization: Bearer {{token}}
+
+### ========================================
+### Activity 3 - Middleware Testing
+### ========================================
+
+### Authentication: Valid token
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+
+### Authentication: Invalid token
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer WrongToken
+
+### Authentication: Missing token
+GET {{UserManagementAPI_HostAddress}}/users
+
+### Authentication: Empty token
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer
+
+### Authentication: Missing Bearer prefix
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: {{token}}
+
+### Authentication: Unauthorized POST
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer WrongToken
+Content-Type: application/json
+
+{
+    "name": "Unauthorized User",
+    "email": "unauthorized@example.com",
+    "department": "IT"
+}
+
+### Error Handling: Test exception
+GET {{UserManagementAPI_HostAddress}}/test-error
+Authorization: Bearer {{token}}
+
+### GET: Verify API is still working
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
